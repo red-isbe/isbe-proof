@@ -1,0 +1,15 @@
+# Runs the image published with the release instead of building it on this server:
+#   docker compose -f docker-compose.yml -f docker-compose.image.yml up -d
+# With docker-compose.prod.yml, list it before this file. Set PROOF_IMAGE in .env to the
+# image of the release, by version or by digest (both are in the release notes), for example:
+#   PROOF_IMAGE=ghcr.io/red-isbe/isbe-proof:0.1.0
+x-published-image: &published-image
+  image: ${PROOF_IMAGE:?set PROOF_IMAGE in .env to the image of the release, see docs/advanced-installation.md}
+  build: !reset null
+  # Pulled once; a new PROOF_IMAGE pulls the new release.
+  pull_policy: missing
+
+services:
+  prepare-secrets: *published-image
+  isbe-proof: *published-image
+  setup: *published-image
